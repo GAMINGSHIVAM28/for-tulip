@@ -3,160 +3,209 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>A Little Surprise ✨</title>
+    <title>A Special Surprise</title>
     <style>
         :root {
-            --rose-red: #d62828;
-            --bg-cream: #fff9f5;
-            --text-dark: #1d3557;
-            --system-gray: #8d99ae;
+            --rose-red: #e63946;
+            --dark: #0a0a0a;
+            --cream: #fff9f5;
         }
 
-        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; outline: none; }
 
         body, html {
             margin: 0; padding: 0; width: 100%; height: 100%;
-            background: var(--bg-cream); font-family: 'Segoe UI', sans-serif;
-            overflow: hidden; color: var(--text-dark);
+            background: var(--dark); font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow: hidden; transition: background 1.5s ease;
         }
 
         .screen {
             position: absolute; width: 100%; height: 100%;
             display: flex; flex-direction: column; align-items: center;
-            justify-content: center; transition: all 0.5s ease;
-            padding: 30px; text-align: center;
+            justify-content: center; padding: 30px; text-align: center;
+            transition: opacity 0.6s ease, transform 0.6s ease;
         }
 
         .hidden { opacity: 0; transform: scale(0.95); pointer-events: none; }
 
-        /* Prank Styling */
-        .error-text { color: #d00000; font-family: monospace; font-size: 0.9rem; margin-top: 10px; }
-        .loading-bar { width: 80%; height: 4px; background: #eee; border-radius: 10px; overflow: hidden; margin: 20px 0; }
-        .progress { width: 0%; height: 100%; background: #d00000; transition: width 0.2s; }
+        /* Flower Visuals */
+        .flower-zone { height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; position: relative; cursor: pointer; }
+        .flower-head { font-size: 80px; z-index: 2; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .stem { width: 6px; height: 0; background: linear-gradient(#52b788, #2d6a4f); border-radius: 4px; transition: height 1s; }
 
-        /* Rose Animation */
-        .flower-stage { height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-        .flower-head { font-size: 70px; opacity: 0; transform: translateY(20px); transition: 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .stem { width: 5px; height: 0; background: #52b788; border-radius: 3px; transition: height 1s; }
-
-        /* Buttons */
+        /* Interactive Buttons */
         .btn {
             background: var(--rose-red); color: white; border: none;
-            padding: 16px 30px; border-radius: 12px; font-weight: bold;
-            width: 85%; max-width: 260px; font-size: 1rem; cursor: pointer;
-            box-shadow: 0 4px 15px rgba(214, 40, 40, 0.2);
+            padding: 18px 35px; border-radius: 50px; font-weight: bold;
+            font-size: 1rem; cursor: pointer; box-shadow: 0 10px 20px rgba(230, 57, 70, 0.2);
+            transition: 0.3s; width: 85%; max-width: 280px;
         }
-        .btn-outline { background: white; color: var(--text-dark); border: 1.5px solid #ddd; margin-top: 10px; }
+        .btn:active { transform: scale(0.95); }
+        .btn-alt { background: transparent; border: 2px solid #ddd; color: #666; margin-top: 15px; }
 
-        #typing-area { min-height: 80px; margin: 20px 0; font-size: 1.1rem; line-height: 1.5; font-weight: 500; }
+        .particle { position: fixed; pointer-events: none; z-index: 100; animation: rise 4s linear forwards; }
+        @keyframes rise { to { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+
+        #type-box { min-height: 80px; margin: 20px 0; font-size: 1.1rem; line-height: 1.5; font-weight: 500; }
     </style>
 </head>
-<body>
+<body onmousedown="interact()" ontouchstart="interact()">
 
-    <div id="sc1" class="screen">
+    <div id="sc1" class="screen" role="main">
         <div style="font-size: 3rem;">⚠️</div>
-        <h2 style="margin: 10px 0;">System Security Alert</h2>
-        <p style="color: var(--system-gray);">Unauthorized access detected. Attempting to recover files...</p>
-        <div class="loading-bar"><div id="p-bar" class="progress"></div></div>
-        <div id="error-msg" class="error-text"></div>
-        <button class="btn" id="fix-btn" onclick="startFix()">Fix System Error</button>
+        <h1 style="color: white;">System Integrity Compromised</h1>
+        <p style="color: #888;">Localized "Rose_Protocol" error detected.</p>
+        <div style="width: 80%; height: 4px; background: #222; margin: 25px 0; border-radius: 10px;">
+            <div id="bar" style="width: 0%; height: 100%; background: var(--rose-red);"></div>
+        </div>
+        <button class="btn" aria-label="Repair System and Continue" onclick="startRepair()">Repair & Decrypt</button>
     </div>
 
-    <div id="sc2" class="screen hidden">
-        <div style="font-size: 3rem;">💖</div>
-        <h2>Error Fixed!</h2>
-        <p>Actually, there was no error. I just wanted your full attention for a second...</p>
-        <button class="btn" onclick="showNext('sc2', 'sc3')">Continue? 😊</button>
+    <div id="sc2" class="screen hidden" aria-live="polite">
+        <h2 id="instr" style="color: white;">Something is growing...</h2>
+        <div class="flower-zone" role="button" aria-label="Tap to grow the flower" onclick="grow()">
+            <div id="f-head" class="flower-head">🌱</div>
+            <div id="f-stem" class="stem"></div>
+        </div>
+        <p id="hint" style="color: #666;">Tap the sprout to provide care</p>
     </div>
 
     <div id="sc3" class="screen hidden">
-        <div class="flower-stage">
-            <div id="f-head" class="flower-head">🌹</div>
-            <div id="f-stem" class="stem"></div>
+        <div class="flower-zone">
+            <div style="font-size: 90px; filter: drop-shadow(0 0 20px var(--rose-red));">🌹</div>
+            <div style="height: 120px; width: 6px; background: #2d6a4f; border-radius: 4px;"></div>
         </div>
-        <div id="typing-area"></div>
-        
-        <div id="final-actions" class="hidden" style="width: 100%;">
-            <p style="font-size: 0.9rem; background: #fff; padding: 15px; border-radius: 10px; border-left: 4px solid var(--rose-red); margin-bottom: 20px;">
-                <strong>Note:</strong> Since I coded this myself, I'd love to hear your "review" on WhatsApp! 📱
-            </p>
-            <button class="btn" onclick="showNext('sc3', 'sc4')">I'll text you! 😊</button>
-            <button class="btn btn-outline" onclick="showNext('sc3', 'sc4')">Just stay friends? 🤝</button>
+        <div id="type-box"></div>
+        <div id="cta" class="hidden">
+            <div id="wa-hint" style="background: white; padding: 15px; border-radius: 15px; margin-bottom: 20px; font-size: 0.9rem; border: 1px dashed var(--rose-red);">
+                </div>
+            <button class="btn" aria-label="Send Love Back" onclick="restart()">Send Love Back ❤️</button>
+            <button class="btn btn-alt" onclick="restart()">Close Experience</button>
         </div>
-    </div>
-
-    <div id="sc4" class="screen hidden">
-        <div style="font-size: 4rem;">✨</div>
-        <h2>Happy Rose Day!</h2>
-        <p>No matter what, I'm glad you're in my life. Looking forward to your text.</p>
-        <button class="btn btn-outline" style="width: 120px;" onclick="location.reload()">Close</button>
     </div>
 
     <script>
+        // --- CONFIG & STATE ---
+        let stage = parseInt(localStorage.getItem('roseStage')) || 1;
+        let growth = 0;
+        const particleLimit = 25;
+        let activeParticles = 0;
+
+        // --- AUDIO ENGINE (Synthesized) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, type = 'sine', duration = 0.1) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            detectDevice();
+            if (stage > 1) {
+                // Restore state if they refresh
+                if (stage === 2) showNext('sc1', 'sc2');
+                if (stage === 3) { showNext('sc1', 'sc3'); startFinal(); }
+            }
+            // History Management
+            window.history.pushState({page: 1}, "", "");
+            window.onpopstate = () => window.history.pushState({page: 1}, "", "");
+        };
+
+        function detectDevice() {
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            const hint = document.getElementById('wa-hint');
+            hint.innerHTML = isMobile 
+                ? "<strong>Quick Review:</strong> Since I coded this for you, text me on WhatsApp to let me know if you liked it! 📱"
+                : "<strong>Developer Note:</strong> I coded this special for you! Check your phone and send me a review on WhatsApp! 💻";
+        }
+
+        function interact() { if (audioCtx.state === 'suspended') audioCtx.resume(); }
+
+        // --- LOGIC ---
+        function startRepair() {
+            playSound(440, 'sawtooth');
+            const bar = document.getElementById('bar');
+            let w = 0;
+            const itv = setInterval(() => {
+                w += 2;
+                bar.style.width = w + '%';
+                if (w >= 100) {
+                    clearInterval(itv);
+                    localStorage.setItem('roseStage', 2);
+                    showNext('sc1', 'sc2');
+                }
+            }, 50);
+        }
+
+        function grow() {
+            growth++;
+            playSound(500 + (growth * 100), 'triangle');
+            const head = document.getElementById('f-head');
+            const stem = document.getElementById('f-stem');
+            
+            head.style.transform = "scale(1.3)";
+            setTimeout(() => head.style.transform = "scale(1)", 200);
+
+            if (growth === 2) head.innerHTML = "🌿";
+            if (growth === 4) { stem.style.height = "60px"; head.innerHTML = "🎍"; }
+            if (growth === 6) {
+                localStorage.setItem('roseStage', 3);
+                showNext('sc2', 'sc3');
+                startFinal();
+            }
+            document.getElementById('hint').innerHTML = `Care Level: ${growth * 15}%`;
+        }
+
+        function startFinal() {
+            document.body.style.background = "var(--cream)";
+            playSound(880, 'sine', 0.5);
+            const msg = "Actually, there was no error. I just wanted to show you how much I care. Happy Rose Day to the most special person! 🌹✨";
+            let i = 0;
+            const box = document.getElementById('type-box');
+            
+            function type() {
+                if (i < msg.length) {
+                    box.innerHTML += msg.charAt(i);
+                    i++;
+                    setTimeout(type, 40);
+                } else {
+                    document.getElementById('cta').classList.remove('hidden');
+                }
+            }
+            setTimeout(type, 1000);
+            setInterval(spawnParticle, 1000);
+        }
+
+        function spawnParticle() {
+            if (activeParticles >= particleLimit) return;
+            activeParticles++;
+            const p = document.createElement('div');
+            p.innerHTML = '🌸';
+            p.className = 'particle';
+            p.style.left = Math.random() * 100 + "vw";
+            p.style.top = "100vh";
+            document.body.appendChild(p);
+            setTimeout(() => { p.remove(); activeParticles--; }, 4000);
+        }
+
         function showNext(h, s) {
             document.getElementById(h).classList.add('hidden');
             setTimeout(() => {
                 document.getElementById(h).style.display = 'none';
                 document.getElementById(s).classList.remove('hidden');
-                if(s === 'sc3') startBloom();
             }, 600);
         }
 
-        // Prank Logic
-        function startFix() {
-            document.getElementById('fix-btn').style.display = 'none';
-            const bar = document.getElementById('p-bar');
-            const err = document.getElementById('error-msg');
-            const msgs = ["Bypassing firewall...", "Locating data...", "Corrupted heart-file found...", "Repairing..."];
-            let w = 0;
-            let mIdx = 0;
-
-            const itv = setInterval(() => {
-                w += 2;
-                bar.style.width = w + '%';
-                if(w % 25 === 0) { err.innerHTML = msgs[mIdx]; mIdx++; }
-                if(w >= 100) { clearInterval(itv); showNext('sc1', 'sc2'); }
-            }, 60);
+        function restart() {
+            localStorage.clear();
+            location.reload();
         }
-
-        // Bloom Logic
-        function startBloom() {
-            setTimeout(() => {
-                document.getElementById('f-stem').style.height = '120px';
-                setTimeout(() => {
-                    const h = document.getElementById('f-head');
-                    h.style.opacity = '1';
-                    h.style.transform = 'translateY(0)';
-                    typeText();
-                }, 800);
-            }, 400);
-        }
-
-        function typeText() {
-            const txt = "A rose for someone who makes every day a little brighter. I value what we have more than anything. Happy Rose Day! 🌹";
-            let i = 0;
-            const area = document.getElementById('typing-area');
-            function t() {
-                if(i < txt.length) {
-                    area.innerHTML += txt.charAt(i); i++;
-                    setTimeout(t, 45);
-                } else {
-                    document.getElementById('final-actions').classList.remove('hidden');
-                }
-            }
-            t();
-        }
-
-        // Floating petals
-        setInterval(() => {
-            const p = document.createElement('div');
-            p.innerHTML = "🌸"; p.style.position = "fixed"; p.style.top = "-20px";
-            p.style.left = Math.random() * 100 + "vw";
-            p.style.zIndex = "10"; p.style.pointerEvents = "none";
-            document.body.appendChild(p);
-            p.animate([{transform: 'translateY(0)'}, {transform: 'translateY(110vh) rotate(360deg)'}], {duration: 5000});
-            setTimeout(() => p.remove(), 5000);
-        }, 1500);
     </script>
 </body>
 </html>
