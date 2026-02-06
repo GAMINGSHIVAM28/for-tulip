@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Message for Tulip 🌷</title>
+    <style>
+        :root {
+            --rose-red: #d62828;
+            --soft-pink: #fbc4ab;
+            --peace-blue: #a8dadc;
+            --bg-cream: #fff9f5;
+            --text-main: #457b9d;
+        }
+
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: var(--bg-cream); font-family: 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden; color: #1d3557;
+        }
+
+        .screen {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 25px; text-align: center;
+        }
+
+        .hidden { opacity: 0; transform: scale(0.95) translateY(10px); pointer-events: none; }
+
+        /* Flower Box */
+        .flower-box { height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; margin-bottom: 10px; }
+        .flower-head { font-size: 80px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1)); transition: 1s; }
+        .stem { width: 6px; height: 0; background: #52b788; border-radius: 3px; transition: height 1.2s; position: relative; }
+        .leaf { position: absolute; width: 15px; height: 10px; background: #74c69d; border-radius: 10px 0; opacity: 0; transition: 0.5s; }
+        .leaf.l { left: -14px; top: 30%; transform: rotate(-20deg); }
+        .leaf.r { right: -14px; top: 15%; transform: rotate(200deg); }
+
+        /* Buttons */
+        .btn {
+            background: var(--rose-red); color: white; border: none;
+            padding: 18px; border-radius: 18px; font-weight: bold; width: 85%;
+            max-width: 280px; margin: 8px 0; font-size: 1rem;
+            box-shadow: 0 10px 20px rgba(214, 40, 40, 0.2); transition: 0.3s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-wa { background: #25D366; box-shadow: 0 10px 20px rgba(37, 211, 102, 0.2); }
+        .btn-friend { background: white; color: #457b9d; border: 1.5px solid var(--peace-blue); box-shadow: none; }
+
+        /* Floating Decorations */
+        .floaty { position: fixed; pointer-events: none; z-index: 10; animation: rise 5s linear forwards; font-size: 20px; }
+        @keyframes rise {
+            from { transform: translateY(100vh) rotate(0); opacity: 1; }
+            to { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        #typing-box { min-height: 100px; font-size: 1.05rem; line-height: 1.6; margin-bottom: 20px; }
+        .peace-tag { font-size: 0.75rem; color: #8d99ae; margin-top: 15px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div id="sc1" class="screen">
+        <div style="font-size: 4rem; margin-bottom: 15px;">✨</div>
+        <h1 style="color: var(--rose-red); margin: 0;">Hi Tulip.</h1>
+        <p style="opacity: 0.8;">I made this specifically for you. No pressure, just a small gesture.</p>
+        <button class="btn" onclick="goTo('sc1', 'sc2')">Open with a Smile</button>
+        <div class="peace-tag">Zero stress zone 🕊️</div>
+    </div>
+
+    <div id="sc2" class="screen hidden">
+        <div class="flower-box">
+            <div id="f-head" class="flower-head">🌷</div>
+            <div id="f-stem" class="stem">
+                <div class="leaf l" id="l1"></div>
+                <div class="leaf r" id="l2"></div>
+            </div>
+        </div>
+        <div id="typing-box"></div>
+        
+        <div id="actions" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <button class="btn" onclick="goTo('sc2', 'sc3')">You're sweet, let's talk 🌹</button>
+            <button class="btn btn-friend" onclick="final(false)">Keep it as friends? 😊</button>
+        </div>
+    </div>
+
+    <div id="sc3" class="screen hidden">
+        <div style="font-size: 4rem;">📱</div>
+        <h2 style="margin-bottom: 10px;">New Beginnings?</h2>
+        <p>I’d love to stay connected on WhatsApp, but only if you're comfortable. No angry vibes here—just us being us.</p>
+        
+        <input type="tel" id="wa-num" placeholder="Drop your number here..." 
+               style="width: 85%; padding: 15px; border-radius: 12px; border: 1.5px solid #ddd; margin-bottom: 15px; text-align: center; font-size: 1.1rem;">
+        
+        <button class="btn btn-wa" onclick="sendWA()">Send via WhatsApp</button>
+        <button class="btn btn-friend" style="border:none;" onclick="final(true)">Just send my love for now</button>
+        <p class="peace-tag">If not, that's totally okay too!</p>
+    </div>
+
+    <div id="sc4" class="screen hidden">
+        <div id="end-emoji" style="font-size: 5rem;">🤍</div>
+        <h2 id="end-title">Peace & Love</h2>
+        <p id="end-msg"></p>
+        <p style="font-size: 0.9rem; opacity: 0.7;">Take care, Tulip.</p>
+    </div>
+
+    <script>
+        // Transition Helper
+        function goTo(hide, show) {
+            document.getElementById(hide).classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById(hide).style.display = 'none';
+                document.getElementById(show).classList.remove('hidden');
+                if(show === 'sc2') startSequence();
+            }, 700);
+        }
+
+        // Bloom and Type
+        function startSequence() {
+            setTimeout(() => {
+                document.getElementById('f-stem').style.height = '120px';
+                setTimeout(() => {
+                    document.getElementById('l1').style.opacity = '1';
+                    document.getElementById('l2').style.opacity = '1';
+                    document.getElementById('f-head').innerHTML = "🌹";
+                    document.getElementById('f-head').style.transform = "scale(1.2)";
+                    typeMessage();
+                }, 1000);
+            }, 500);
+        }
+
+        function typeMessage() {
+            const msg = "I've been thinking about how to say this... even though things changed, my respect for you hasn't. You're still the same amazing Tulip to me. Happy Rose Day. 🤍";
+            let i = 0;
+            const box = document.getElementById('typing-box');
+            function t() {
+                if(i < msg.length) {
+                    box.innerHTML += msg.charAt(i); i++;
+                    setTimeout(t, 45);
+                } else {
+                    document.getElementById('actions').classList.remove('hidden');
+                }
+            }
+            t();
+        }
+
+        // WhatsApp Logic
+        function sendWA() {
+            const num = document.getElementById('wa-num').value;
+            if(!num) { alert("Please enter your number or click the button below!"); return; }
+            const text = encodeURIComponent("Hey! It's Tulip. Let's keep things peaceful. 😊");
+            window.open(`https://wa.me/${num}?text=${text}`, '_blank');
+            final(true);
+        }
+
+        function final(success) {
+            goTo(success ? 'sc3' : 'sc2', 'sc4');
+            const title = document.getElementById('end-title');
+            const msg = document.getElementById('end-msg');
+            const emo = document.getElementById('end-emoji');
+
+            if(success) {
+                emo.innerHTML = "🕊️";
+                title.innerHTML = "Perfect.";
+                msg.innerHTML = "I appreciate you more than words can say. Let's keep this vibe going.";
+                spawnIcons("🌹");
+            } else {
+                emo.innerHTML = "🤝";
+                title.innerHTML = "Friends Forever";
+                msg.innerHTML = "Thank you for being honest. Your friendship means the world to me. No hard feelings, ever.";
+                spawnIcons("✨");
+            }
+        }
+
+        function spawnIcons(icon) {
+            for(let i=0; i<25; i++) {
+                setTimeout(() => {
+                    const d = document.createElement('div');
+                    d.innerHTML = icon; d.className = 'floaty';
+                    d.style.left = Math.random() * 100 + "vw";
+                    document.body.appendChild(d);
+                }, i * 150);
+            }
+        }
+
+        // Constant floating background
+        setInterval(() => {
+            const d = document.createElement('div');
+            d.innerHTML = "🌸"; d.className = 'floaty';
+            d.style.left = Math.random() * 100 + "vw";
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 5000);
+        }, 1500);
+    </script>
+</body>
+</html>
